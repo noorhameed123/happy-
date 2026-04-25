@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday `❤️</title>
+    <!-- Google Fonts for Ultra-Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playwrite+IS:wght@100..400&display=swap"
+        rel="stylesheet">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Modern Global Variables */
+        :root {
+            --bg-color: #ffffff;
+            --card-bg: rgb(252, 196, 161);
+            --card-border: rgba(201, 0, 0, 0.995);
+            --text-main: #b00303;
+            --text-muted: #000000;
+            --accent-glow: rgba(255, 17, 17, 0.5);
+            --btn-gradient: linear-gradient(135deg, #fc53a5, #ff8a00);
+            --transition-curve: cubic-bezier(0.25, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60vw;
+            height: 60vw;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+            filter: blur(100px);
+            opacity: 0.4;
+            z-index: 0;
+            animation: pulseGlow 8s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        /* Background Canvas for 3D Hearts */
+        #heartsCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Container & Glassmorphism Cards */
+        #journey-container {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            height: 550px;
+            /* Increased height for images */
+            z-index: 10;
+            perspective: 1000px;
+        }
+
+        .step-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 32px;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+            /* Hidden State */
+            opacity: 0;
+            transform: scale(1.1) translateY(20px);
+            pointer-events: none;
+            transition: all 1s var(--transition-curve);
+        }
+
+        /* Active & Exit States */
+        .step-card.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .step-card.exit {
+            opacity: 0;
+            transform: scale(0.85) translateY(-30px);
+            pointer-events: none;
+        }
+
+        /* --- MODERN IMAGE STYLES (New) --- */
+        .single-img-wrapper img {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fecece;
+            box-shadow: 0 0 25px rgba(212, 4, 4, 0.5);
+            margin-bottom: 1.5rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .img-grid {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .img-grid img {
+            width: 110px;
+            height: 140px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid rgba(226, 218, 218, 0.961);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: 0 10px 20px rgb(238, 107, 107);
+        }
+
+        .img-grid img:nth-child(1) {
+            transform: rotate(-5deg);
+        }
+
+        .img-grid img:nth-child(2) {
+            transform: rotate(5deg);
+        }
+
+        .img-grid img:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            box-shadow: 0 15px 30px rgba(206, 23, 112, 0.4);
+            z-index: 2;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #eb0c83, #e17e0c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        p {
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--btn-gradient);
+            color: #fff;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 46, 147, 0.3);
+            font-family: 'Outfit', sans-serif;
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(255, 46, 147, 0.6);
+        }
+
+        /* Finale Specific Styles */
+        .final-wish-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -30%);
+            width: 100%;
+            text-align: center;
+            font-family: 'Playwrite IS', cursive;
+            font-size: 3.5rem;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 46, 147, 0.8), 0 0 40px rgba(255, 46, 147, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .final-wish-text.show {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .final-wish-text {
+                font-size: 2.2rem;
+            }
+
+            .step-card {
+                padding: 2rem 1.5rem;
+            }
+
+            #journey-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="bg-music" loop>
+        <source src="songg.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="ambient-glow"></div>
+    <canvas id="heartsCanvas"></canvas>
+
+    <div id="journey-container">
+        <!-- Step 1 (Contains Picture 1) -->
+        <div class="step-card active" id="step-1">
+            <!-- PICTURE 1 -->
+            <div class="img-grid">
+                <img src="picc3.jpeg" alt="Pic 1">
+            </div>
+            <h1>Only For You </h1>
+
+            <!-- Yahan text ko strong tag mein dala gaya hai -->
+            <p><strong>𝑾𝒆𝒍𝒄𝒐𝒎𝒆 𝒕𝒐 𝒂 𝒍𝒊𝒕𝒕𝒍𝒆 𝒑𝒊𝒆𝒄𝒆 𝒐𝒇 𝒕𝒉𝒆 𝒅𝒊𝒈𝒊𝒕𝒂𝒍 𝒘𝒐𝒓𝒍𝒅, 𝒎𝒂𝒅𝒆
+                    𝒋𝒖𝒔𝒕 𝒇𝒐𝒓 𝒚𝒐𝒖.𝑬𝒗𝒆𝒓𝒚 𝒑𝒊𝒙𝒆𝒍 𝒉𝒆𝒓𝒆 𝒉𝒐𝒍𝒅𝒔 𝒂 𝒎𝒆𝒎𝒐𝒓𝒚, 𝒆𝒗𝒆𝒓𝒚
+                    𝒄𝒍𝒊𝒄𝒌 𝒄𝒂𝒓𝒓𝒊𝒆𝒔 𝒂 𝒇𝒆𝒆𝒍𝒊𝒏𝒈.𝑻𝒉𝒊𝒔 𝒊𝒔 𝒏𝒐𝒕 𝒋𝒖𝒔𝒕 𝒂 𝒘𝒆𝒃𝒑𝒂𝒈𝒆…
+                    𝒊𝒕’𝒔 𝒂 𝒔𝒎𝒂𝒍𝒍 𝒆𝒇𝒇𝒐𝒓𝒕 𝒇𝒓𝒐𝒎 𝒎𝒚 𝒉𝒆𝒂𝒓𝒕 𝒕𝒐 𝒚𝒐𝒖𝒓𝒔. 🤍 </strong></p>
+
+            <!-- Jaise hi ye button click hoga, Song play hoga aur Step 2 aayega -->
+            <button class="btn" onclick="startJourney()">Begin Journey</button>
+        </div>
+        <!-- Step 2 (Contains Picture 2 & 3) -->
+        <div class="step-card" id="step-2">
+            <!-- PICTURE 2 & 3 -->
+            <div class="img-grid">
+                <img src="photo3.jpg.jpeg" alt="Pic 2">
+                <img src="photo2.jpg" alt="Pic 3">
+            </div>
+            <h1>Today is all about you </h1>
+            <p><strong> 𝒀𝒆𝒉 𝒎𝒂𝒏𝒛𝒊𝒍𝒆𝒏 𝒚𝒆𝒉 𝒓𝒂𝒂𝒔𝒕𝒆
+                    𝒎𝒆𝒓𝒊 𝒉𝒂𝒓 𝒅𝒖𝒂 𝒂𝒂𝒑 𝒌𝒆 𝒘𝒂𝒔𝒕𝒆 🤲
+                    <p><strong>𝒚𝒆𝒉 𝒔𝒖𝒌𝒐𝒐𝒏 𝒂𝒖𝒓 𝒚𝒆𝒉 𝒒𝒂𝒓𝒂𝒂𝒓 𝒃𝒉𝒊
+                            𝒎𝒆𝒓𝒂 𝒎𝒂𝒂𝒏 𝒂𝒂𝒑 𝒌𝒆 𝒘𝒂𝒔𝒕𝒆 ❤️‍🩹
+                            <p><strong>𝒌𝒂𝒃𝒉𝒊 𝒈𝒉𝒂𝒎 𝒏𝒂 𝒂𝒂𝒑 𝒌𝒆 𝒒𝒂𝒓𝒆𝒆𝒃 𝒉𝒐
+                                    𝒂𝒂𝒑 𝒌𝒐 𝒉𝒂𝒓 𝒌𝒉𝒖𝒔𝒉𝒊 𝒏𝒆𝒔𝒆𝒆𝒃 𝒉𝒐 💕
+                                    <p><strong>𝒎𝒆𝒓𝒊 𝒉𝒂𝒓 𝒂𝒍𝒕𝒂𝒋𝒂 𝒂𝒂𝒑 𝒌𝒆 𝒘𝒂𝒔𝒕𝒆
+                                            𝒎𝒆𝒓𝒊 𝒉𝒂𝒓 𝒅𝒖𝒂 𝒂𝒂𝒑 𝒌𝒆 𝒘𝒂𝒔𝒕𝒆
+                                        </strong></p>
+                                    <button class="btn" onclick="goToStep(3)">Continue</button>
+        </div>
+
+        <!-- Step 3 (Contains Picture 4 & 5) -->
+        <div class="step-card" id="step-3">
+            <!-- PICTURE 4 & 5 -->
+            <div class="img-grid">
+                <img src="photo10.jpg" alt="Pic 4">
+                <img src="photo1.jpg" alt="Pic 5">
+            </div>
+            <h1>A Special one</h1>
+            <p></strong>
+                𝑾𝒊𝒔𝒉 𝒚𝒐𝒖 𝒂 𝒎𝒂𝒏𝒚 𝒎𝒂𝒏𝒚 𝒉𝒂𝒑𝒑𝒚 𝒓𝒆𝒕𝒖𝒏𝒔 𝒐𝒇 𝒕𝒉𝒆 𝒅𝒂𝒚 🥰 𝑰 𝒉𝒐𝒑𝒆
+                ━╬٨ـﮩﮩ❤٨ـﮩﮩـ╬━ 𝒚𝒐𝒖𝒓 𝒔𝒑𝒆𝒄𝒊𝒂𝒍 𝒅𝒂𝒚 𝒊𝒔 𝒕𝒉𝒆 𝒃𝒆𝒈𝒊𝒏𝒏𝒊𝒏𝒈 🫂</strong></p>
+            <p><strong>
+                    𝑴𝒂𝒚 𝒂𝒍𝒍 𝒚𝒐𝒓 𝒅𝒓𝒆𝒂𝒎𝒔 𝒄𝒐𝒎𝒆 𝒕𝒓𝒖𝒆 🤞𝒕𝒐𝒅𝒂𝒚 𝒂𝒏𝒅 𝒂𝒍𝒘𝒂𝒚𝒂 𝒉𝒂𝒑𝒑𝒚 🤲🏻
+                    𝑨𝒍𝒍𝒂𝒉 𝒂𝒑 𝒌𝒐 𝒉𝒂𝒓 𝒌𝒂𝒅𝒂𝒎 𝒑𝒂 𝒌𝒂𝒎𝒚𝒂𝒃 𝒌𝒂𝒓𝒂 .🫶🏻</strong></p>
+            <p><strong> 𝑨𝒍𝒘𝒂𝒚𝒔 𝒉𝒂𝒑𝒑𝒚 😊𝑫𝒐𝒏𝒕 𝒃𝒆 𝒔𝒂𝒅 😢 𝒕𝒉𝒆 𝒃𝒊𝒓𝒕𝒉𝒅𝒂𝒚 𝒊𝒔 𝒔𝒉𝒐𝒓𝒕
+                    🤭𝒃𝒖𝒕....𝑾𝒊𝒔𝒉𝒊𝒏𝒈 𝒚𝒐𝒖 𝒆𝒗𝒆𝒓𝒚𝒕𝒉𝒊𝒏𝒈 𝒕𝒉𝒂𝒕 𝒃𝒆𝒊𝒏𝒈
+                    𝒉𝒂𝒑𝒑𝒊𝒏𝒆𝒔𝒔 😊𝒇𝒐r 𝒂𝒏𝒅 𝒂𝒍𝒘𝒂𝒚𝒔 𝒘𝒊𝒔𝒉 𝒕𝒉𝒆 𝑩𝒂𝒔𝒕 𝒐𝒏 𝒕𝒉𝒆 𝑺𝒑𝒆𝒄𝒊𝒂𝒍
+                    𝑫𝒂𝒚 🫂
+                    ᰔᩚ𝑴𝒚 𝑫𝒆𝒂𝒓.........ᰔᩚ
+                </strong></p>
+
+            <button class="btn" onclick="goToStep(4)">Almost there...</button>
+        </div>
+
+        <!-- Step 5 (Finale Trigger) -->
+        <div class="step-card" id="step-4">
+            <h1 id="finale-title" style="margin-top: 3rem;">Make a Wish ✨</h1>
+            <p id="finale-subtitle">تم جو ہو جس کی بھی تلاش میں
+                🫂 وہ تمہارے لیے ہر جا موجود ہو
+                تم چاہو ایک قطرہ تو تمہیں
+                🥰 سارا سمندر ہی نصیب ہو
+                تمہیں جو ہو کوئی مشکل درپیش
+                🤲 تو وہ رب کریم تمہارا نگہبان ہو
+                وہ "کن" فرمائے تمہاری ہر دعا پر
+                ❤️ تمہیں "فیکون" دیکھنا نصیب ہو
+                🫂🤗🫂🥰❤️🫂❤️‍🩹😘😍
+                مہربان رب جب جب بھی تیرا نصیب لکھے
+                عروج لکھے، کمال لکھے کبھی نہ حرف زوال لکھے
+                خوشیاں لکھے وہ ڈھیر ساری اور تیری عمر دراز لکھے
+                ☆*: .｡. o(≧▽≦)o .｡.:*☆</p>
+
+            <button class="btn" id="btn-celebrate" onclick="triggerFinale()">Celebrate!</button>
+
+
+            <!--Step 6 (Contains Picture 6 ) -->
+            <div class="step-card" id="step-3">
+                <!-- PICTURE 4 & 5 -->
+                <div class="img-grid">
+                    <img src="photo10.jpg" alt="Pic 6">
+                    <img src="photo1.jpg" alt="Pic 7">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- The Grand Finale Text -->
+        <div class="final-wish-text" id="final-wish">
+            Happy Birthday, my crush! ❤️
+
+        </div>
+        <script>
+            // --- Song Play & Step 1 Navigation ---
+            function startJourney() {
+                const audio = document.getElementById('bg-music');
+                audio.volume = 0.6; // Volume level
+                audio.play().catch(e => console.log("Song play issue: ", e));
+
+                goToStep(2); // Move to next step
+            }
+
+            // --- Step Navigation Logic ---
+            function goToStep(stepNumber) {
+                const currentStep = document.querySelector('.step-card.active');
+                const nextStep = document.getElementById(`step-${stepNumber}`);
+
+                if (currentStep && nextStep) {
+                    currentStep.classList.remove('active');
+                    currentStep.classList.add('exit');
+
+                    nextStep.classList.remove('exit');
+                    nextStep.classList.add('active');
+                }
+            }
+
+            // --- Custom 3D-like Floating Hearts Canvas ---
+            const canvas = document.getElementById('heartsCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let hearts = [];
+            let finaleMode = false;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Heart {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = height + Math.random() * 500;
+                    this.size = Math.random() * 15 + 10;
+                    this.speedY = Math.random() * 1 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.5;
+                    this.opacity = Math.random() * 0.5 + 0.1;
+                    this.color = `hsla(${Math.random() * 30 + 330}, 100%, 65%, ${this.opacity})`;
+
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.swirlSpeed = Math.random() * 0.05 + 0.02;
+                }
+
+                update() {
+                    if (!finaleMode) {
+                        this.y -= this.speedY;
+                        this.x += this.speedX;
+                        if (this.y < -50) {
+                            this.y = height + 50;
+                            this.x = Math.random() * width;
+                        }
+                    } else {
+                        this.angle += this.swirlSpeed;
+                        this.x += Math.cos(this.angle) * 5 + this.speedX;
+                        this.y -= (this.speedY * 3);
+                        this.opacity -= 0.005;
+                        this.color = `hsla(340, 100%, 65%, ${Math.max(0, this.opacity)})`;
+                    }
+                }
+
+                draw() {
+                    if (this.opacity <= 0) return;
+
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.scale(this.size / 30, this.size / 30);
+                    ctx.fillStyle = this.color;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 10);
+                    ctx.bezierCurveTo(-15, -10, -30, 10, 0, 30);
+                    ctx.bezierCurveTo(30, 10, 15, -10, 0, 10);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function initHearts() {
+                for (let i = 0; i < 40; i++) {
+                    hearts.push(new Heart());
+                }
+            }
+
+            function animateHearts() {
+                ctx.clearRect(0, 0, width, height);
+                hearts.forEach(heart => {
+                    heart.update();
+                    heart.draw();
+                });
+                requestAnimationFrame(animateHearts);
+            }
+
+            initHearts();
+            animateHearts();
+
+
+            // --- The Grand Finale Sequence ---
+            function triggerFinale() {
+                const btn = document.getElementById('btn-celebrate');
+                const finaleTitle = document.getElementById('finale-title');
+                const finaleSub = document.getElementById('finale-subtitle');
+                const card = document.getElementById('step-4');
+
+                btn.disabled = true;
+                btn.style.opacity = '0';
+                btn.style.transform = 'scale(0.8)';
+                finaleTitle.style.opacity = '0';
+                finaleSub.style.opacity = '0';
+
+                setTimeout(() => {
+                    card.style.background = 'transparent';
+                    card.style.border = 'none';
+                    card.style.boxShadow = 'none';
+                    card.style.backdropFilter = 'none';
+                    card.style.webkitBackdropFilter = 'none';
+                }, 500);
+
+                finaleMode = true;
+
+                setTimeout(() => {
+                    const finalWish = document.getElementById('final-wish');
+                    finalWish.classList.add('show');
+                }, 800);
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 100,
+                        spread: 80,
+                        origin: { x: 0, y: 1 },
+                        colors: ['#ff2e93', '#ff8a00', '#ffffff'],
+                        startVelocity: 60
+                    });
+                    confetti({
+                        particleCount: 100,
+                        spread: 80,
+                        origin: { x: 1, y: 1 },
+                        colors: ['#ff2e93', '#ff8a00', '#ffffff'],
+                        startVelocity: 60
+                    });
+                }, 300);
+
+                setTimeout(() => {
+                    const duration = 5000;
+                    const end = Date.now() + duration;
+                    const scalar = 2;
+                    const heartEmoji = confetti.shapeFromText({ text: '❤️', scalar });
+                    const sparkleEmoji = confetti.shapeFromText({ text: '✨', scalar });
+
+                    (function frame() {
+                        confetti({
+                            particleCount: 3,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0, y: 0.2 },
+                            colors: ['#ff2e93', '#ff8a00', '#ffffff', '#ffd700']
+                        });
+                        confetti({
+                            particleCount: 3,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1, y: 0.2 },
+                            colors: ['#ff2e93', '#ff8a00', '#ffffff', '#ffd700']
+                        });
+                        confetti({
+                            particleCount: 2,
+                            angle: 90,
+                            spread: 180,
+                            origin: { x: Math.random(), y: -0.1 },
+                            shapes: [heartEmoji, sparkleEmoji],
+                            scalar: Math.random() * 1 + 0.5,
+                            ticks: 300
+                        });
+
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    }());
+                }, 1000);
+            }
+        </script>
+</body>
+
+</html>
